@@ -141,7 +141,7 @@ file or directory')`; the bootloader path works and takes ~4.5 minutes for 11.5 
 
 [`scripts/device-health-check.ps1`](../scripts/device-health-check.ps1) runs a read-only
 sweep over system, display, features, hardware services, radios, power and storage. On
-Infinity-X 4.2 (2026-12-01) it reports **40 pass / 0 warn / 0 fail**.
+Infinity-X 4.2 (2026-12-01) it reports **41 pass / 0 warn / 0 fail**.
 
 Feature flags can lie — but here the hardware was real and the HAL was simply never started.
 **NFC is the example on this unit**, and it is fixable.
