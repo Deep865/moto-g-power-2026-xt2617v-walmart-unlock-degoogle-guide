@@ -152,6 +152,13 @@ We **do** backport useful fixes from those branches into 12.1. See
 [`docs/13-backport-roadmap.md`](docs/13-backport-roadmap.md) and the source
 `experimental/BACKPORT-ROADMAP.md`.
 
+**MIUI-family GSIs — HyperOS 3, ColorOS 16, Realme UI.** These boot to roughly 22 seconds,
+start their services, then abort with `init_user0_failed`: MIUI's `vold` cannot set up
+metadata encryption against this vendor's KeyMint. Verified under four different `/data`
+preparations, including an already-encrypted volume. Not a formatting problem and not
+fixable by reflashing. **AOSP-family GSIs only** — see
+[`docs/14-alternate-gsis.md`](docs/14-alternate-gsis.md).
+
 ## Repo layout
 
 ```
