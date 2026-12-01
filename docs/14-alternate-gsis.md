@@ -137,6 +137,33 @@ adb shell sync
 `fastboot flash super` in fastbootd fails with `Writing 'super' FAILED (remote: 'No such
 file or directory')`; the bootloader path works and takes ~4.5 minutes for 11.5 GB.
 
+## Checking the install
+
+[`scripts/device-health-check.ps1`](../scripts/device-health-check.ps1) runs a read-only
+sweep over system, display, features, hardware services, radios, power and storage. On
+Infinity-X 4.2 (2026-11-30) it reports **38 pass / 1 warn / 0 fail**.
+
+Feature flags can lie. `pm list features` is the easy way to check hardware, but a GSI
+ships its own feature XMLs, so the phone can advertise hardware the vendor HAL does not
+provide. **NFC is the example on this unit:** `android.hardware.nfc` is advertised and
+`com.android.nfc` runs, but:
+
+```text
+$ adb shell service check nfc
+Service nfc: not found
+
+init: Could not find 'android.hardware.nfc@1.2::INfc/default' for ctl.interface_start
+hwservicemanager: Tried to start ... as a lazy service, but was unable to
+```
+
+There is no NFC HAL on this vendor, so NFC will never work — not a regression from
+flashing, just a flag with nothing behind it. (It may also be absent on stock; the
+Walmart SKU may not ship the hardware.)
+
+Practical rule: `pm list features` is necessary, not sufficient. Confirm the service with
+`service check <name>` before believing a capability. The checker does this for
+fingerprint, widevine, face and nfc.
+
 ## Keeping it current
 
 Every build on this page will age. Where the latest lives:

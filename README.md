@@ -110,6 +110,8 @@ save you an evening:
 - Root: [`docs/15-root-magisk.md`](docs/15-root-magisk.md).
 - Out of date? [`scripts/check-gsi-updates.ps1`](scripts/check-gsi-updates.ps1) compares
   the phone against every upstream GSI repo and shows the current builds.
+- Is the install healthy? [`scripts/device-health-check.ps1`](scripts/device-health-check.ps1)
+  sweeps features, hardware services, radios and power, and reports pass/warn/fail.
 
 ## Pick a recovery
 
