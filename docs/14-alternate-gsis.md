@@ -155,6 +155,10 @@ New projects do not get announced anywhere central — they show up in the GSI i
 - <https://github.com/ReeMos-GSI/Gsi-List-2026> (continues phhusson's list)
 - <https://github.com/TrebleDroid/treble_experimentations/wiki/Generic-System-Image-(GSI)-list>
 
+LineageOS builds circulate from several builders, so the checker tracking MisterZtr's
+releases does not necessarily track yours — compare `ro.build.date` against that page, and
+if yours is newer it came from elsewhere.
+
 ### What you are running
 
 ```powershell
