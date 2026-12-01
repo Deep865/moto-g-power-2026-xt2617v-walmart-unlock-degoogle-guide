@@ -137,6 +137,57 @@ adb shell sync
 `fastboot flash super` in fastbootd fails with `Writing 'super' FAILED (remote: 'No such
 file or directory')`; the bootloader path works and takes ~4.5 minutes for 11.5 GB.
 
+## microG works on Infinity-X without patching
+
+This one is worth documenting because the obvious assumption is wrong: Infinity-X's
+`frameworks_base` already carries LineageOS's key-pinned microG spoofing —
+`com.android.internal.content.MicrogUtils`, its JNI implementation, and the
+`PackageManager` hooks in `AppsFilterImpl` and `ComputerEngine`.
+
+The framework trusts any package named `com.google.android.gms`,
+`com.android.vending` or `app.revanced.android.gms` **if it is signed with microG's
+official key**.
+
+**Do not look for `android.permission.FAKE_PACKAGE_SIGNATURE`.** It does not exist on this
+ROM, and that is not a sign that spoofing is missing — Lineage's design does not use it.
+
+So no ROM build is required:
+
+```powershell
+pwsh -File scripts/install-microg.ps1
+```
+
+or by hand:
+
+```powershell
+adb install -r com.google.android.gms-<ver>.apk
+adb install -r com.android.vending-<ver>.apk
+adb install -r --bypass-low-target-sdk-block GsfProxy.apk
+```
+
+`GsfProxy` targets SDK 23, and Android 14+ refuses anything below 24 without the
+`--bypass-low-target-sdk-block` flag.
+
+Then grant permissions, or the self-check reports warnings:
+
+```powershell
+adb shell pm grant com.google.android.gms android.permission.ACCESS_FINE_LOCATION
+# ...and COARSE/BACKGROUND location, READ/WRITE_EXTERNAL_STORAGE, READ_CONTACTS, GET_ACCOUNTS
+```
+
+Self-check on 2026-12-01 (Infinity-X 4.2, Android 17):
+
+```text
+System spoofs signature ......................... yes
+microG Services installed / correct signature .... yes
+microG Companion installed / correct signature ... yes
+microG Services Framework installed .............. yes
+location / storage / contacts permissions ........ granted
+```
+
+That is the same microG the LineageOS-for-microG GSI ships, installed as user apps on a
+newer Android.
+
 ## Checking the install
 
 [`scripts/device-health-check.ps1`](../scripts/device-health-check.ps1) runs a read-only

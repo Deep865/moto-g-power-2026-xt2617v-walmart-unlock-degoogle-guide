@@ -64,7 +64,7 @@ licences are in [`tools/`](tools/).
 | **Working recoveries** | **OrangeFox R12.0**, **TWRP 3.7.1-12**, **PBRP 4.x** — all 12.1-based, 17/17 each |
 | Recovery features | FT8725 touch, FBE `/data` decrypt, backup/restore, MTP/ADB, haptics, six panels; sideload verified on OrangeFox |
 | **GSI (default)** | LineageOS 23.2 microG, Android 16 — degoogled, microG, ships `com.mediatek.ims` for VoLTE |
-| **GSI (alternate)** | **Infinity-X 4.2, Android 17** — verified 2026-11-30: boots, LTE data, cameras, root. See [`docs/14-alternate-gsis.md`](docs/14-alternate-gsis.md) |
+| **GSI (alternate)** | **Infinity-X 4.2, Android 17** — verified 2026-11-30: boots, LTE data, cameras, root. **microG works out of the box** (framework already spoofs for microG). See [`docs/14-alternate-gsis.md`](docs/14-alternate-gsis.md) |
 | Modem / SIM | **Network unlock verified 2026-11-23** — non-Tracfone SIM loads, AT&T LTE data confirmed; see [`docs/07-modem-unlock.md`](docs/07-modem-unlock.md) |
 
 Both GSIs need one post-install step or they sit at "No service": **Preferred network
