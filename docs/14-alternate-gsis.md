@@ -146,7 +146,8 @@ Every build on this page will age. Where the latest lives:
 | Infinity-X | <https://github.com/Doze-off/ProjectInfinity-X_gsi/releases> | pick `arm64-ab`; `VANILLA` for no Google, `GAPPS` otherwise |
 | Voltage | <https://github.com/Doze-off/voltage_a16_treble/releases> | EROFS and EXT4 variants; either works |
 | AOSP | <https://github.com/ponces/treble_aosp/releases> | baseline, most boring and most reliable |
-| LineageOS GSI | <https://github.com/MisterZtr/LineageOS_gsi/releases> | the degoogled family |
+| LineageOS for microG (default here) | <https://sourceforge.net/projects/lineageos-4-microg/files/GSI/16/> | the degoogled family; take arm64 A/B **ext4**, not `vndklite`; the checker reads this via RSS |
+| LineageOS GSI (alt builder) | <https://github.com/MisterZtr/LineageOS_gsi/releases> | separate build line, often older |
 | SuperiorOS | <https://github.com/ChonDoit/treble_superior_patches/releases> | often a version behind |
 | PixelOS | <https://github.com/mytja/treble_pixelos/releases> | GApps only |
 
@@ -155,9 +156,10 @@ New projects do not get announced anywhere central — they show up in the GSI i
 - <https://github.com/ReeMos-GSI/Gsi-List-2026> (continues phhusson's list)
 - <https://github.com/TrebleDroid/treble_experimentations/wiki/Generic-System-Image-(GSI)-list>
 
-LineageOS builds circulate from several builders, so the checker tracking MisterZtr's
-releases does not necessarily track yours — compare `ro.build.date` against that page, and
-if yours is newer it came from elsewhere.
+LineageOS builds circulate from several builders. The default image here comes from the
+**lineageos-4-microg** SourceForge project, and that is what the checker reads (via RSS —
+the project has no GitHub releases). MisterZtr's GitHub builds are a separate line and are
+often older, so do not "update" to them expecting a newer Lineage.
 
 ### What you are running
 
