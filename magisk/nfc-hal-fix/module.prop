@@ -1,0 +1,6 @@
+id=nfc-hal-fix
+name=NFC HAL start fix (vegas26)
+version=1.0
+versionCode=1
+author=Deep865
+description=Starts vendor.nfc_hal_service on AOSP-family GSIs. The vendor init rc only starts the NXP NFC HAL when ro.vendor.hw.nfc=nq AND persist.vendor.nfc.config_file_name is non-empty; a GSI never sets the second one, so NFC reports "service not found". This sets it at boot.

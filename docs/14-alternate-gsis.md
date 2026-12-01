@@ -143,26 +143,52 @@ file or directory')`; the bootloader path works and takes ~4.5 minutes for 11.5 
 sweep over system, display, features, hardware services, radios, power and storage. On
 Infinity-X 4.2 (2026-11-30) it reports **38 pass / 1 warn / 0 fail**.
 
-Feature flags can lie. `pm list features` is the easy way to check hardware, but a GSI
-ships its own feature XMLs, so the phone can advertise hardware the vendor HAL does not
-provide. **NFC is the example on this unit:** `android.hardware.nfc` is advertised and
-`com.android.nfc` runs, but:
+Feature flags can lie — but here the hardware was real and the HAL was simply never started.
+**NFC is the example on this unit**, and it is fixable.
+
+`pm list features` advertises NFC and `com.android.nfc` runs, yet:
 
 ```text
 $ adb shell service check nfc
 Service nfc: not found
-
-init: Could not find 'android.hardware.nfc@1.2::INfc/default' for ctl.interface_start
-hwservicemanager: Tried to start ... as a lazy service, but was unable to
 ```
 
-There is no NFC HAL on this vendor, so NFC will never work — not a regression from
-flashing, just a flag with nothing behind it. (It may also be absent on stock; the
-Walmart SKU may not ship the hardware.)
+The vendor *does* ship the HAL — `/vendor/bin/hw/vendor.nxp.hardware.nfc@1.2-service`,
+`android.hardware.nfc@1.0/1.1/1.2.so`, `nfc_nci.nqx.default.hw.so`, and the permission
+XMLs. The problem is its init script:
+
+```text
+# /vendor/etc/init/vendor.nxp.hardware.nfc@1.2-service.rc
+on property:ro.vendor.hw.nfc=nq && property:persist.vendor.nfc.config_file_name=*
+    start vendor.nfc_hal_service
+```
+
+`ro.vendor.hw.nfc=nq` is set. `persist.vendor.nfc.config_file_name` is **empty** on a GSI
+(the stock Motorola system used to set it), so the service never starts and Android
+reports "service not found".
+
+Fix: set that property at boot. [`magisk/nfc-hal-fix/`](../magisk/nfc-hal-fix/) is a
+Magisk module that does it in `post-fs-data.sh`:
+
+```sh
+setprop persist.vendor.nfc.config_file_name libnfc-nxp_220e_orlando.conf
+```
+
+The value does not need to persist — setting it fires the init trigger, which is what
+starts the HAL. Result after installing and rebooting:
+
+```text
+service check nfc  -> found
+ps                  -> vendor.nxp.hardware.nfc@1.2-service running
+dumpsys nfc         -> mState=on
+```
+
+Install it with Magisk (`magisk --install-module nfc-hal-fix.zip`, or Magisk → Modules →
+Install from storage) and reboot.
 
 Practical rule: `pm list features` is necessary, not sufficient. Confirm the service with
-`service check <name>` before believing a capability. The checker does this for
-fingerprint, widevine, face and nfc.
+`service check <name>` — and when a service is missing but the binary exists, read its
+init `.rc` for the trigger property.
 
 ## Keeping it current
 
