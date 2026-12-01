@@ -110,6 +110,17 @@ Add 'hardware' 'sensors' ($(if ($sens -and [int]$sens -gt 0) { 'PASS' } else { '
 $vib = Sh 'dumpsys vibrator_manager'
 Add 'hardware' 'vibrator' ($(if ($vib -match 'Default HAL Vibrator') { 'PASS' } else { 'WARN' })) $(if ($vib -match 'Default HAL Vibrator') { 'present' } else { 'not reported' })
 
+# functional: presence is not proof - sample the state mid-vibration. Haptics from
+# `adb shell` are suppressed as ignored_background, so it must be a direct effect.
+try {
+    Start-Process -FilePath 'adb' -ArgumentList 'shell','cmd vibrator_manager synced oneshot 1500' -WindowStyle Hidden -ErrorAction Stop | Out-Null
+    Start-Sleep -Milliseconds 600
+    $vstate = [regex]::Match((Sh 'dumpsys vibrator_manager'), 'currentState = (\w+)').Groups[1].Value
+    Add 'hardware' 'vibrator drive' ($(if ($vstate -eq 'VIBRATING') { 'PASS' } else { 'WARN' })) "state=$vstate"
+} catch {
+    Add 'hardware' 'vibrator drive' 'INFO' 'could not sample'
+}
+
 $fpSvc = Sh 'service check fingerprint'
 Add 'hardware' 'fingerprint' ($(if ($fpSvc -match 'found') { 'PASS' } else { 'FAIL' })) 'service + provider'
 

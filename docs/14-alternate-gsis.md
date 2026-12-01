@@ -141,7 +141,7 @@ file or directory')`; the bootloader path works and takes ~4.5 minutes for 11.5 
 
 [`scripts/device-health-check.ps1`](../scripts/device-health-check.ps1) runs a read-only
 sweep over system, display, features, hardware services, radios, power and storage. On
-Infinity-X 4.2 (2026-11-30) it reports **38 pass / 1 warn / 0 fail**.
+Infinity-X 4.2 (2026-12-01) it reports **40 pass / 0 warn / 0 fail**.
 
 Feature flags can lie — but here the hardware was real and the HAL was simply never started.
 **NFC is the example on this unit**, and it is fixable.
@@ -189,6 +189,19 @@ Install from storage) and reboot.
 Practical rule: `pm list features` is necessary, not sufficient. Confirm the service with
 `service check <name>` — and when a service is missing but the binary exists, read its
 init `.rc` for the trigger property.
+
+Two checks in the script are functional rather than presence-based, and both were needed:
+
+- **`wifi scan`** issues a real scan and counts visible APs (35 on the test unit).
+- **`vibrator drive`** starts a 1.5 s effect and samples `currentState` mid-way — it must
+  read `VIBRATING`. Presence alone is not proof, and haptics from `adb shell` are
+  suppressed as `ignored_background`, so `cmd vibrator_manager feedback` silently does
+  nothing even when the motor is fine.
+
+NFC tag reading was verified separately: tapping an ISO-DEP card produced a full
+activation (`Mode = A Passive Poll`, APDU exchange, tag ID). Nothing appeared on screen
+because no app registers for `android.nfc.action.TAG_DISCOVERED` on a bare GSI — install
+NFC Tools to actually use it.
 
 ## Keeping it current
 
