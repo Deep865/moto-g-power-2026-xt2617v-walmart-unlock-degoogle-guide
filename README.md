@@ -6,6 +6,10 @@ the complete phone walkthrough, the temporary/persistent root APKs, the LineageO
 23.2 microG GSI, the unlock/modem tools, the working recovery images and the revert
 files. Everything needed is in the repo and the release; no hunting other projects.
 
+Two system images are verified on this unit: **LineageOS 23.2 microG (Android 16,
+degoogled default)** and **Infinity-X 4.2 (Android 17, vanilla alternative)**. Which GSIs
+can and cannot boot here is in [`docs/14-alternate-gsis.md`](docs/14-alternate-gsis.md).
+
 **Start here:** [`WALKTHROUGH.md`](WALKTHROUGH.md) — SIM-screen bypass → temporary
 root → bootloader unlock → Magisk → GSI → recovery → modem → revert.
 
@@ -14,7 +18,25 @@ This repo is the **guide + release** half. The **source/build** half is
 
 ## Download
 
-[**Release 2026-11-22**](https://github.com/Deep865/moto-g-power-2026-xt2617v-walmart-unlock-degoogle-guide/releases/tag/2026-11-22)
+Two releases. **2026-11-30** adds the alternate system-image workflow and the helper
+scripts; **2026-11-22** is the core kit (recoveries, stock `vendor_boot`, LineageOS GSI,
+root APKs).
+
+### [Release 2026-11-30](https://github.com/Deep865/moto-g-power-2026-xt2617v-walmart-unlock-degoogle-guide/releases/tag/2026-11-30) — alternate GSIs, root, post-install
+
+| Asset | What it is |
+|---|---|
+| `vegas26-postinstall.sh` | One-shot fixups every GSI needs: LTE default, status-bar padding, cutout overlay |
+| `check-gsi-updates.ps1` | Compares the phone against every upstream GSI repo; prints current/outdated |
+| `SHA256SUMS-2026-11-30.txt` | Hashes for the scripts and the tested Infinity-X build |
+
+**Infinity-X 4.2 (Android 17)** is verified on this unit but is **not mirrored here** — it
+is ~1.1 GB and updated often. Download it from
+[Doze-off/ProjectInfinity-X_gsi](https://github.com/Doze-off/ProjectInfinity-X_gsi/releases)
+(`arm64-ab`, **VANILLA** for no Google), then follow
+[`docs/14-alternate-gsis.md`](docs/14-alternate-gsis.md).
+
+### [Release 2026-11-22](https://github.com/Deep865/moto-g-power-2026-xt2617v-walmart-unlock-degoogle-guide/releases/tag/2026-11-22) — core kit
 
 | Asset | What it is |
 |---|---|
