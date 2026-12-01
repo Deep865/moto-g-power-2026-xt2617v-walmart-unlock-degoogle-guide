@@ -386,8 +386,10 @@ fastboot flash vendor_boot_a stock-vendor_boot_a.img
 
 > **Read this before flashing.** The network lock is separate from the bootloader
 > unlock and is enforced by the MediaTek modem (`md1img`). A GSI does not remove it.
-> Our patched image was flashed to `md1img_a` only, but **we had no SIM to verify the
-> unlock**. Treat the modem step as experimental.
+> The patched image was flashed to `md1img_a` only and the unlock is **verified
+> (2026-11-23)**: a non-Tracfone SIM (Edge Mobile, MCC/MNC `310840`) loads as `LOADED`
+> with no unlock prompt, the lock counter stays at 5, and LTE data works. See
+> [`docs/07-modem-unlock.md`](docs/07-modem-unlock.md).
 >
 > The release does **not** contain `md1img`. It is device-unique (IMEI/calibration
 > data) and must not be published or shared. Use the tool on **your own** stock

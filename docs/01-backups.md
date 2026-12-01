@@ -66,10 +66,16 @@ Delete the phone-side copy only after the PC hashes match.
   `fastboot flash <partition> <image>` from the bootloader (or `init_boot` from Android
   via `dd`, because this unit rejects `fastboot flash init_boot_a` with
   `Preflash validation failed`).
-- `super`: from **fastbootd**:
-  `fastboot flash super super.img`.
-  This is the cleanest GSI revert. If the bootloader refuses, restore the logical
-  partitions individually from an OrangeFox/TWRP nandroid
+- `super`: from the **bootloader**, with the vbmeta pair written **first**:
+  ```powershell
+  fastboot flash vbmeta        vbmeta_a.img
+  fastboot flash vbmeta_system vbmeta_system_a.img
+  fastboot flash super         super.img
+  ```
+  This is the cleanest GSI revert. fastbootd cannot take a full `super`
+  (`Writing 'super' FAILED (remote: 'No such file or directory')`), and the bootloader
+  refuses it without the vbmeta pair (`Preflash validation failed`). If it still fails,
+  restore the logical partitions individually from an OrangeFox/TWRP nandroid
   (`system_image`, `vendor_image`, `product_image`, `vendor_dlkm_image`).
 - After restoring a stock `system`/`super`, reflash stock
   `vbmeta`/`vbmeta_system` **without** the `--disable-verity --disable-verification`

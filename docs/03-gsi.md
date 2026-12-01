@@ -11,6 +11,9 @@ same `-4-3` build by `qfertig/vegas26-gsi`, including mobile data, SMS and VoLTE
 > SIM/network-unlock the modem — that is `docs/07`.
 > Follow the order exactly — the `/data` wipe method is the difference between a working
 > install and a permanent bootloop.
+>
+> **Want a different ROM?** [`14-alternate-gsis.md`](14-alternate-gsis.md) lists which
+> GSIs boot on this board, which cannot, and the post-install settings every one needs.
 
 ## Image
 
@@ -115,21 +118,19 @@ Legal on a device you own; never publish the modem dump or IMEI.
 
 ## Revert to stock
 
-1. Bootloader:
+1. Bootloader — vbmeta pair **first**, then super:
    ```powershell
    fastboot flash vbmeta        vbmeta_a.img
    fastboot flash vbmeta_system vbmeta_system_a.img
+   fastboot flash super         super.img
    ```
-2. fastbootd:
-   ```powershell
-   fastboot reboot fastboot
-   fastboot flash super super.img
-   ```
-3. Stock vendor_boot:
+   fastbootd refuses a full `super`, and the bootloader refuses it without the vbmeta
+   pair. Takes ~4.5 minutes for 11.5 GB.
+2. Stock vendor_boot:
    ```powershell
    fastboot flash vendor_boot_a revert\vendor_boot_a.img
    ```
-4. Recovery → factory reset → reboot.
+3. Recovery → factory reset → reboot.
 
 ## Updates
 

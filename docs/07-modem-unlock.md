@@ -209,6 +209,9 @@ fastboot flash md1img_a <work>\md1img_stock_trimmed.img
 fastboot reboot
 ```
 
+Restoring a full `super` image is a different job and needs the vbmeta pair first — see
+[`01-backups.md`](01-backups.md) and [`14-alternate-gsis.md`](14-alternate-gsis.md).
+
 The original full `md1img_a.img` backup is also kept. Do not publish `md1img`, IMEI,
 `nvram`, `nvdata`, `seccfg`, `persist`, `frp`, or `protect*`.
 

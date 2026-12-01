@@ -113,6 +113,58 @@ Expect `filteredRaf = GPRS|UMTS|LTE|GSM|LTE_CA` and registration within a minute
 > `gsm.sim.state` can stay `LOADED,NOT_READY` even when the phone is registered on LTE.
 > Check `RegStateResult` in `logcat -b radio` instead.
 
+## Shade clock clipped, or a grey band across the top
+
+Symptom: when the notification shade is pulled down, the clock and date are cut off at
+the top edge. The status bar is 68 px and the shade header row starts at `y=0`.
+
+Right fix:
+
+```powershell
+adb shell settings put system statusbar_extra_padding_top 8
+```
+
+That is a ROM setting (Lineage-family), applies on the next SystemUI restart, survives
+reboots, and is cleared by a factory reset — so re-apply it after a reset.
+
+Wrong fix, and why: enabling `com.android.internal.display.cutout.emulation.hole` also
+moves the text down, because it increases the status bar inset to 136 px. But it reserves
+that space as an emulated cutout, and the launcher renders the reserved strip as a grey
+band across the top. Disable it:
+
+```powershell
+adb shell cmd overlay disable com.android.internal.display.cutout.emulation.hole
+```
+
+## ROM boots to recovery: `enablefilecrypto_failed` / `init_user0_failed`
+
+Symptom: a freshly flashed GSI never reaches the launcher. Instead the phone lands back in
+recovery, and `pstore` explains it:
+
+```text
+init: Calling: /system/bin/vdc cryptfs encryptFstab /dev/block/by-name/userdata /data false f2fs false 0
+vdc: Command: cryptfs encryptFstab ... Failed: Status(-8, EX_SERVICE_SPECIFIC): '0: '
+init: [libfs_mgr] Encryption failed
+init: Exec service failed, status 25: Rebooting into recovery, reason: enablefilecrypto_failed
+```
+
+`/data` mounts, but metadata encryption cannot be established. This is what a
+**custom-recovery or CLI format** produces: the volume is valid as a filesystem, but the
+vendor's crypto path will not complete on it.
+
+Fix: do the wipe the way the vendor does it.
+
+- **From Android:** Settings → System → Reset options → Erase all data.
+- **From stock recovery:** flash `revert\vendor_boot_a.img` to `vendor_boot_a`, boot
+  recovery, `Wipe data/factory reset`, then re-flash OrangeFox.
+
+After that the GSI boots. Do not use `fastboot -w` and do not format `/data` with
+`make_f2fs`/`mke2fs` from a shell — both lead here.
+
+> On MIUI-family images the identical failure is reported as `init_user0_failed`, and
+> there it is permanent: MIUI's `vold` cannot use this vendor's KeyMint at all. See
+> [`14-alternate-gsis.md`](14-alternate-gsis.md).
+
 ## `fastboot flash system` says not enough space
 
 In fastbootd:

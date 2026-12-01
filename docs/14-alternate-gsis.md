@@ -1,0 +1,148 @@
+# 14 — Alternate system images (GSIs) that actually boot
+
+The tested default for `vegas26` is **LineageOS 23.2 microG (Android 16)** — degoogled,
+microG, verified end to end. This page covers the alternatives that work, the ones that
+cannot, and the post-install steps every one of them needs.
+
+## What works: the AOSP / TrebleDroid family
+
+All of these are **single `system.img` GSIs** flashed to `system` in fastbootd, keeping
+the stock `vendor`. They share the AOSP crypto path that this vendor's KeyMint accepts.
+
+| ROM | Base | Status | Notes |
+|---|---|---|---|
+| **LineageOS 23.2 microG** | Android 16 | verified (default) | degoogled, microG |
+| **Infinity-X 4.2** | Android 17 | **verified 2026-11-30** | vanilla, Lineage-based, feature-heavy |
+| **Voltage 5.11** | Android 16 | expected to work | clean AOSP, EROFS image |
+| **AOSP 16 (ponces)** | Android 16 | expected to work | baseline |
+| **SuperiorOS** | Android 15 | expected to work | older base |
+
+"Expected" means same family and same flash path as two verified installs — not yet
+booted on this unit. Update the table when you test one.
+
+Infinity-X is built on Lineage, so its `/system` ships Lineage packages
+(`org.lineageos.*`, `lineageos.platform`). That is normal, not leftover data.
+
+## What cannot work: the MIUI family
+
+HyperOS 3, ColorOS 16 and Realme UI were all tested and **all fail identically**.
+
+They boot to roughly 22 seconds, start their services (`hypsys_system`, `inject_mgr`,
+`init.miui.opconfig`), and then abort themselves:
+
+```text
+init: Calling: /system/bin/vdc cryptfs encryptFstab /dev/block/by-name/userdata /data false f2fs false 0
+vdc: Command: cryptfs encryptFstab ... Failed: Status(-8, EX_SERVICE_SPECIFIC): '0: '
+init: [libfs_mgr] Encryption failed
+init: Exec service failed, status 25: Rebooting into recovery, reason: init_user0_failed
+```
+
+`encryptFstab` is `vold` — a **system-image** component. MIUI's `vold` cannot set up
+metadata encryption against this vendor's KeyMint, so `init_user0` fails, and a failing
+`init_user0` is a hard boot abort by design.
+
+Verified as **not** a partitioning or formatting problem:
+
+- tried with a blank `/data` — fails
+- tried with f2fs formatted with `encrypt,project_quota,extra_attr,casefold` — fails
+- tried with ext4 — fails
+- tried with an already-encrypted `/data` inherited from a working Lineage boot — fails
+
+Do not spend an evening on it. AOSP-family GSIs use the vendor-compatible path; MIUI's
+does not.
+
+## Flashing an alternate GSI
+
+```powershell
+adb reboot fastboot
+fastboot devices -l                      # confirm fastbootd, is-userspace: yes
+
+# only if "Not enough space to resize partition":
+fastboot delete-logical-partition product_a
+fastboot delete-logical-partition product_b
+
+fastboot flash system <gsi>.img
+fastboot reboot
+```
+
+`.xz` images must be decompressed first; `.zip` packages usually contain a single
+`system.img` — check before flashing, because some bundle extra images.
+
+**Sizes matter.** `super` is a fixed 10.69 GiB. A 3 GiB image fits alongside `product`;
+a 7 GiB image does not, and needs `product` deleted.
+
+## Post-install: three settings every GSI needs
+
+Run [`scripts/postinstall-gsi.sh`](../scripts/postinstall-gsi.sh) over adb:
+
+```powershell
+adb push scripts\postinstall-gsi.sh /data/local/tmp/postinstall.sh
+adb shell sh /data/local/tmp/postinstall.sh
+```
+
+What it fixes, and why each one matters:
+
+1. **`preferred_network_mode = 9`** — GSIs default to `0` (`WCDMA_PREF`, 3G). US 3G is
+   shut down, so the radio finds nothing and reports `OUT_OF_SERVICE` with no serving
+   cell. It looks exactly like a broken modem. Confirmed on Lineage 23.2 and
+   Infinity-X 4.2, and it resets on every fresh install and after every factory reset.
+2. **`statusbar_extra_padding_top = 8`** — without it the expanded-shade clock is clipped
+   at the top edge, because the header row starts at `y=0` on a 68 px bar.
+3. **cutout emulation off** — `com.android.internal.display.cutout.emulation.hole` "fixes"
+   the clipping by reserving 68 px at the top, which the launcher renders as a grey band.
+   Leave it disabled and use the padding setting instead.
+
+A fourth, for rooted installs: **Magisk defaults to "Superuser access: Apps only"**, so
+`adb shell su` is silently denied. Set *Magisk → Settings → Superuser → Apps and ADB*.
+
+## The encryption rule (read before any wipe)
+
+**Format `/data` from stock recovery, never from a custom recovery or a CLI `mkfs`.**
+
+A CLI `make_f2fs` produces a volume that mounts, then fails at `encryptFstab` on the next
+boot (`enablefilecrypto_failed` on Lineage, `init_user0_failed` on MIUI), and the phone
+boots to recovery instead of the ROM. The stock recovery factory reset is the vendor's
+own `--wipe_data` path and sets metadata encryption up correctly.
+
+From Android, **Settings → System → Reset options → Erase all data** is equally safe and
+easier — it is the running system performing its own reset.
+
+To use stock recovery instead:
+
+```powershell
+fastboot flash vendor_boot_a revert\vendor_boot_a.img
+fastboot reboot recovery
+```
+
+Then `Wipe data/factory reset` in the stock recovery menu, and re-flash OrangeFox
+afterwards.
+
+## Restoring a saved image set
+
+The bootloader refuses a full `super` unless the vbmeta pair is written **first** — and
+fastbootd refuses it outright:
+
+```powershell
+# bootloader, in this order
+fastboot flash vbmeta         vbmeta_a.img
+fastboot flash vbmeta_system  vbmeta_system_a.img
+fastboot flash super          super.img
+
+# init_boot cannot be flashed with fastboot on this unit
+fastboot reboot recovery
+adb shell dd if=/sdcard/init_boot_a.img of=/dev/block/by-name/init_boot_a bs=4M
+adb shell sync
+```
+
+`fastboot flash super` in fastbootd fails with `Writing 'super' FAILED (remote: 'No such
+file or directory')`; the bootloader path works and takes ~4.5 minutes for 11.5 GB.
+
+## Sources
+
+- Infinity-X GSIs: <https://github.com/Doze-off/ProjectInfinity-X_gsi/releases>
+- Voltage: <https://github.com/Doze-off/voltage_a16_treble/releases>
+- AOSP: <https://github.com/ponces/treble_aosp/releases>
+- LineageOS GSI: <https://github.com/MisterZtr/LineageOS_gsi/releases>
+- HyperOS / ColorOS / Realme ports (do not work here): `mystic-gsi-updates` on SourceForge
+- GSI index: <https://github.com/ReeMos-GSI/Gsi-List-2026>
+- TrebleDroid: <https://github.com/TrebleDroid/treble_experimentations>

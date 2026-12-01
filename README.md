@@ -41,7 +41,7 @@ licences are in [`tools/`](tools/).
 | Root | Magisk 31.1 (`u:r:magisk:s0`) |
 | **Working recoveries** | **OrangeFox R12.0**, **TWRP 3.7.1-12**, **PBRP 4.x** — all 12.1-based, 17/17 each |
 | Recovery features | FT8725 touch, FBE `/data` decrypt, backup/restore, MTP/ADB, haptics, six panels; sideload verified on OrangeFox |
-| GSI | LineageOS 23.2 microG, Android 16 — boots and runs; set **Preferred network type → LTE** or it stays on 3G and shows "No service" |
+| GSI | LineageOS 23.2 microG (Android 16) is the default. **Infinity-X 4.2 (Android 17) verified 2026-11-30** as an alternative — see [`docs/14-alternate-gsis.md`](docs/14-alternate-gsis.md). Set **Preferred network type → LTE** or it stays on 3G and shows "No service". |
 | Modem / SIM | **Network unlock verified 2026-11-23** — non-Tracfone SIM loads, AT&T LTE data confirmed; see [`docs/07-modem-unlock.md`](docs/07-modem-unlock.md) |
 
 ## The path, in order
@@ -67,6 +67,20 @@ The full commands are in [`WALKTHROUGH.md`](WALKTHROUGH.md). The short version:
 8. **Optional modem unlock**: patch **your own** stock `md1img`, flash **`md1img_a`
    only**, test with a non-Tracfone SIM. **Verified on this unit 2026-11-23** — the SIM
    loads and LTE data works; see [`docs/07-modem-unlock.md`](docs/07-modem-unlock.md).
+
+## Alternate system images
+
+The LineageOS 23.2 microG GSI above is the default. If you want something else, read
+[`docs/14-alternate-gsis.md`](docs/14-alternate-gsis.md) first — it is short, and it will
+save you an evening:
+
+- **AOSP / TrebleDroid family works** — Infinity-X 4.2 (Android 17), Voltage, AOSP 16,
+  SuperiorOS. Single `system.img`, flashed in fastbootd.
+- **MIUI family cannot boot** — HyperOS 3, ColorOS 16, Realme UI all die at ~22 s with
+  `init_user0_failed`, because MIUI's `vold` cannot use this vendor's KeyMint.
+- Every fresh install needs [`scripts/postinstall-gsi.sh`](scripts/postinstall-gsi.sh)
+  (LTE default, status-bar padding, cutout overlay).
+- Root: [`docs/15-root-magisk.md`](docs/15-root-magisk.md).
 
 ## Pick a recovery
 
@@ -119,7 +133,8 @@ We **do** backport useful fixes from those branches into 12.1. See
 ```
 README.md                 this overview
 WALKTHROUGH.md            the complete phone procedure
-RELEASE-2026-11-22.md     release notes
+RELEASE-2026-11-22.md     release notes (GSI + three recoveries)
+RELEASE-2026-11-30.md     release notes (alternate GSIs, root, post-install)
 docs/
   00-device.md            device, partitions, vendor_boot geometry
   01-backups.md           raw partition backups and restore
@@ -135,7 +150,9 @@ docs/
   11-recovery-test-results.md  17/17 matrix, sideload, failures
   12-flash-kit.md         one-download flash kit contents
   13-backport-roadmap.md  features brought into 12.1 / next candidates
-scripts/                  test/backup helpers used here
+  14-alternate-gsis.md    which GSIs boot, which cannot, post-install fixups
+  15-root-magisk.md       root on Android 16/17 GSIs without the Magisk UI
+scripts/                  test/backup helpers + postinstall-gsi.sh
 tools/                    APKs, val-protocol, vegas-freedom, licences
 artifacts/                SHA-256 files
 CREDITS.md
