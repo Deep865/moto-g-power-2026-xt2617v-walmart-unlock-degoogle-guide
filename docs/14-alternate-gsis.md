@@ -197,6 +197,8 @@ Two checks in the script are functional rather than presence-based, and both wer
   read `VIBRATING`. Presence alone is not proof, and haptics from `adb shell` are
   suppressed as `ignored_background`, so `cmd vibrator_manager feedback` silently does
   nothing even when the motor is fine.
+- **`accel live`** parses a real sample and requires gravity (`|g|` between 4 and 15 m/s²).
+  A sensor that enumerates but never streams fails this.
 
 NFC tag reading was verified separately: tapping an ISO-DEP card produced a full
 activation (`Mode = A Passive Poll`, APDU exchange, tag ID). Nothing appeared on screen

@@ -107,6 +107,21 @@ Add 'hardware' 'cameras' ($(if ($camCount -and [int]$camCount -gt 0) { 'PASS' } 
 $sens = [regex]::Match((Sh 'dumpsys sensorservice'), 'Total (\d+) h/w sensors').Groups[1].Value
 Add 'hardware' 'sensors' ($(if ($sens -and [int]$sens -gt 0) { 'PASS' } else { 'FAIL' })) "$sens h/w sensors"
 
+# functional: the accelerometer should be streaming plausible values (gravity ~9.8 m/s2).
+$accDump = Sh 'dumpsys sensorservice'
+$accIdx = $accDump.IndexOf('lsm6dso_acc: last')
+$acc = $null
+if ($accIdx -ge 0) {
+    $seg = $accDump.Substring($accIdx, [Math]::Min(400, $accDump.Length - $accIdx))
+    $acc = [regex]::Match($seg, 'wall=[\d:.]*\)\s*(-?\d+\.\d+),\s*(-?\d+\.\d+),\s*(-?\d+\.\d+)')
+}
+if ($acc -and $acc.Success) {
+    $mag = [math]::Sqrt([math]::Pow([double]$acc.Groups[1].Value,2) + [math]::Pow([double]$acc.Groups[2].Value,2) + [math]::Pow([double]$acc.Groups[3].Value,2))
+    Add 'hardware' 'accel live' ($(if ($mag -gt 4 -and $mag -lt 15) { 'PASS' } else { 'WARN' })) ("|g|={0:N1} m/s2" -f $mag)
+} else {
+    Add 'hardware' 'accel live' 'WARN' 'no samples reported'
+}
+
 $vib = Sh 'dumpsys vibrator_manager'
 Add 'hardware' 'vibrator' ($(if ($vib -match 'Default HAL Vibrator') { 'PASS' } else { 'WARN' })) $(if ($vib -match 'Default HAL Vibrator') { 'present' } else { 'not reported' })
 
