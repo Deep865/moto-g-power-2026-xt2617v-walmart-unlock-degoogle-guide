@@ -1,3 +1,4 @@
 # Release 2026-11-30 checksums
 94bdc0989abeb9e8afaea1d9620bec0dc349484705d8e0488dd01315783e5b01  vegas26-postinstall.sh
+4fc320711fb2a028a1c28b72ae237cfe94ff221ec5ccc150767630aa602262b9  check-gsi-updates.ps1
 15567d4dd1892339993030518d6ea9076a9d5b26513d6574085dd173bb6e79c7  Infinity-X-4.2-GSI_treble_arm64-ab-VANILLA-Official-20261127.img.xz (upstream, not mirrored)

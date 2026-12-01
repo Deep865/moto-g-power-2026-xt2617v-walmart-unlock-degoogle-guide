@@ -81,6 +81,8 @@ save you an evening:
 - Every fresh install needs [`scripts/postinstall-gsi.sh`](scripts/postinstall-gsi.sh)
   (LTE default, status-bar padding, cutout overlay).
 - Root: [`docs/15-root-magisk.md`](docs/15-root-magisk.md).
+- Out of date? [`scripts/check-gsi-updates.ps1`](scripts/check-gsi-updates.ps1) compares
+  the phone against every upstream GSI repo and shows the current builds.
 
 ## Pick a recovery
 

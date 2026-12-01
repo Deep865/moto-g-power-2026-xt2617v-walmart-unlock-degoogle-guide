@@ -137,6 +137,48 @@ adb shell sync
 `fastboot flash super` in fastbootd fails with `Writing 'super' FAILED (remote: 'No such
 file or directory')`; the bootloader path works and takes ~4.5 minutes for 11.5 GB.
 
+## Keeping it current
+
+Every build on this page will age. Where the latest lives:
+
+| Project | Latest releases | Notes |
+|---|---|---|
+| Infinity-X | <https://github.com/Doze-off/ProjectInfinity-X_gsi/releases> | pick `arm64-ab`; `VANILLA` for no Google, `GAPPS` otherwise |
+| Voltage | <https://github.com/Doze-off/voltage_a16_treble/releases> | EROFS and EXT4 variants; either works |
+| AOSP | <https://github.com/ponces/treble_aosp/releases> | baseline, most boring and most reliable |
+| LineageOS GSI | <https://github.com/MisterZtr/LineageOS_gsi/releases> | the degoogled family |
+| SuperiorOS | <https://github.com/ChonDoit/treble_superior_patches/releases> | often a version behind |
+| PixelOS | <https://github.com/mytja/treble_pixelos/releases> | GApps only |
+
+New projects do not get announced anywhere central — they show up in the GSI indexes:
+
+- <https://github.com/ReeMos-GSI/Gsi-List-2026> (continues phhusson's list)
+- <https://github.com/TrebleDroid/treble_experimentations/wiki/Generic-System-Image-(GSI)-list>
+
+### What you are running
+
+```powershell
+adb shell getprop ro.build.display.id        # date-coded build id
+adb shell getprop ro.build.version.release   # Android version
+adb shell getprop ro.lineage.version         # 23.2-20261118-UNOFFICIAL-GSI
+adb shell getprop ro.infinity.build.date     # 27.11.2026
+adb shell getprop ro.vendor.build.date       # vendor (stock, should not change)
+```
+
+Or run the checker, which compares the phone against every repo above and lists the
+current `arm64` assets and their sizes:
+
+```powershell
+pwsh -File scripts/check-gsi-updates.ps1
+```
+
+### Updating without losing data
+
+Flash the newer `system.img` the same way — a system-only swap keeps `/data`, so apps
+survive. Keep the previous image until the new one boots. If a newer build bootloops,
+restore with the sequence above rather than formatting: `super` + the Data nandroid is
+always faster than rebuilding a phone.
+
 ## Sources
 
 - Infinity-X GSIs: <https://github.com/Doze-off/ProjectInfinity-X_gsi/releases>
